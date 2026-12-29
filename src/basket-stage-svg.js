@@ -658,8 +658,15 @@ export class BasketStageSvg {
     h.net.classList.add("swish");
   }
 
+  _safeHex(color, fallback) {
+    if (typeof color !== "string") return fallback;
+    const clean = color.trim().replace(/^#/, "");
+    return /^[0-9a-fA-F]{6}$/.test(clean) ? `#${clean}` : fallback;
+  }
+
   setBillboardText(text) {
-    const clean = (text || "").trim() || DEFAULT_BILLBOARD;
+    const raw = typeof text === "string" ? text.trim().slice(0, 64) : "";
+    const clean = raw || DEFAULT_BILLBOARD;
     this.billboardText = clean;
     if (!this.led) return;
     for (const node of this.led.labelNodes) {
@@ -675,11 +682,11 @@ export class BasketStageSvg {
     let lightBg = false;
 
     if (mode === "score") {
-      bg = opts.color || "#E30613";
+      bg = this._safeHex(opts.color, "#E30613");
       text = opts.label || "CESTA!";
       lightBg = isLightColor(bg);
     } else if (mode === "timeout") {
-      bg = opts.color || "#1E293B";
+      bg = this._safeHex(opts.color, "#1E293B");
       text = "PEDIDO DE TEMPO";
       lightBg = isLightColor(bg);
     } else if (mode === "foul") {

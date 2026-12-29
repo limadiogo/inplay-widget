@@ -172,7 +172,7 @@ export class TennisTrackerEngine {
   }
 
   _applySurfaceVars(surfaceName) {
-    const s = SURFACES[surfaceName] || SURFACES.hard;
+    const s = Object.hasOwn(SURFACES, surfaceName) ? SURFACES[surfaceName] : SURFACES.hard;
     this.root.style.setProperty("--su-bg", s.scoreBg);
     this.root.style.setProperty("--su-fg", s.scoreFg);
     this.root.style.setProperty("--cone-color", s.accent);
@@ -180,7 +180,7 @@ export class TennisTrackerEngine {
   }
 
   setSurface(surfaceName) {
-    if (!SURFACES[surfaceName]) return;
+    if (!Object.hasOwn(SURFACES, surfaceName)) return;
     this.state.surface = surfaceName;
     this.stage.setSurface(surfaceName);
     this._applySurfaceVars(surfaceName);
@@ -576,10 +576,10 @@ export class TennisTrackerEngine {
     }
   }
 
-  _pushTimeline(scoreLabel, icon, text, playerName = "") {
+  _pushTimeline(scoreLabel, icon, text, playerName = "", render = true) {
     this.state.timeline.unshift({ scoreLabel, icon, text, playerName });
     if (this.state.timeline.length > 60) this.state.timeline.length = 60;
-    this._renderTimeline();
+    if (render) this._renderTimeline();
   }
 
   _renderTimeline() {
@@ -657,13 +657,20 @@ export class TennisTrackerEngine {
     this._renderStats();
 
     if (Array.isArray(updt.cms)) {
-      for (const item of updt.cms) {
+      let added = false;
+      for (const item of updt.cms.slice(-60)) {
         if (!item || typeof item.n !== "string") continue;
         const cid = item.id != null ? String(item.id) : item.n;
         if (this.state.seenCmsIds.has(cid)) continue;
         this.state.seenCmsIds.add(cid);
-        this._pushTimeline(this._currentScoreLabel(), "🎾", item.n);
+        if (this.state.seenCmsIds.size > 500) {
+          const oldest = this.state.seenCmsIds.values().next().value;
+          this.state.seenCmsIds.delete(oldest);
+        }
+        this._pushTimeline(this._currentScoreLabel(), "🎾", item.n, "", false);
+        added = true;
       }
+      if (added) this._renderTimeline();
     }
 
     const decoded = decodeTennisSc(updt.sc);

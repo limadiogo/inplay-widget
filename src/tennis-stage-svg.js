@@ -494,7 +494,7 @@ export class TennisStageSvg {
     this.ledSvg = ledSvg;
     this.netSvg = netSvg;
     this.billboardText = DEFAULT_BILLBOARD;
-    this.surface = SURFACES[surfaceName] || SURFACES.hard;
+    this.surface = Object.hasOwn(SURFACES, surfaceName) ? SURFACES[surfaceName] : SURFACES.hard;
     this.layout = createProjection(TENNIS_STAGE_W, TENNIS_STAGE_H);
     this.courtRefs = null;
     this.netGroup = null;
@@ -516,7 +516,7 @@ export class TennisStageSvg {
   }
 
   setSurface(surfaceName) {
-    const next = SURFACES[surfaceName] || SURFACES.hard;
+    const next = Object.hasOwn(SURFACES, surfaceName) ? SURFACES[surfaceName] : SURFACES.hard;
     if (next.name === this.surface.name) return;
     this.surface = next;
     this._renderAll();
@@ -585,8 +585,15 @@ export class TennisStageSvg {
     this.netGroup.classList.add("net-shake");
   }
 
+  _safeHex(color, fallback) {
+    if (typeof color !== "string") return fallback;
+    const clean = color.trim().replace(/^#/, "");
+    return /^[0-9a-fA-F]{6}$/.test(clean) ? `#${clean}` : fallback;
+  }
+
   setBillboardText(text) {
-    const clean = (text || "").trim() || DEFAULT_BILLBOARD;
+    const raw = typeof text === "string" ? text.trim().slice(0, 64) : "";
+    const clean = raw || DEFAULT_BILLBOARD;
     this.billboardText = clean;
     if (!this.led) return;
     for (const node of this.led.labelNodes) {
@@ -610,7 +617,7 @@ export class TennisStageSvg {
       text = opts.label || "BREAK POINT";
       lightBg = true;
     } else if (mode === "game" || mode === "set" || mode === "match") {
-      bg = opts.color || "#027B5B";
+      bg = this._safeHex(opts.color, "#027B5B");
       text = opts.label || "GAME";
       lightBg = isLightColor(bg);
     } else if (mode === "fault") {

@@ -293,8 +293,8 @@
         $("statusText").textContent = "Iframe connected";
         log("Iframe ready.");
         seedInitialMatch();
-      } else if (d.type === "resize" && d.height > 100) {
-        frame.style.height = Math.ceil(d.height) + "px";
+      } else if (d.type === "resize" && Number.isFinite(d.height) && d.height > 100) {
+        frame.style.height = Math.min(Math.ceil(d.height), 4000) + "px";
       }
     });
 

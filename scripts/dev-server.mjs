@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
   const rel = urlPath === "/" ? "/index.html" : urlPath;
   const full = path.resolve(distDir, "." + rel);
-  if (!full.startsWith(distDir) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+  if (!full.startsWith(distDir + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
     res.writeHead(404);
     res.end("Not Found");
     return;

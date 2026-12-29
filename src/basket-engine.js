@@ -605,10 +605,10 @@ export class BasketballTrackerEngine {
     }, 460);
   }
 
-  _pushTimeline(period, icon, text, teamName = "") {
+  _pushTimeline(period, icon, text, teamName = "", render = true) {
     this.state.timeline.unshift({ period, icon, text, teamName });
     if (this.state.timeline.length > 60) this.state.timeline.length = 60;
-    this._renderTimeline();
+    if (render) this._renderTimeline();
   }
 
   _renderTimeline() {
@@ -789,13 +789,20 @@ export class BasketballTrackerEngine {
 
     // Histórico cms do feed (se presente)
     if (Array.isArray(updt.cms)) {
-      for (const item of updt.cms) {
+      let added = false;
+      for (const item of updt.cms.slice(-60)) {
         if (!item || typeof item.n !== "string") continue;
         const cid = item.id != null ? String(item.id) : item.n;
         if (this.state.seenCmsIds.has(cid)) continue;
         this.state.seenCmsIds.add(cid);
-        this._pushTimeline(formatPeriodLabel(this.state.pc), "🏀", item.n);
+        if (this.state.seenCmsIds.size > 500) {
+          const oldest = this.state.seenCmsIds.values().next().value;
+          this.state.seenCmsIds.delete(oldest);
+        }
+        this._pushTimeline(formatPeriodLabel(this.state.pc), "🏀", item.n, "", false);
+        added = true;
       }
+      if (added) this._renderTimeline();
     }
 
     // Coordenadas xy da bola

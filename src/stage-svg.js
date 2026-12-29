@@ -1087,20 +1087,27 @@ export class StageSvg {
   // Sem rebuild em resize: SVG vetorial escala nativamente na GPU pelo viewBox fixo.
   resize() {}
 
+  _safeHex(color, fallback) {
+    if (typeof color !== "string") return fallback;
+    const clean = color.trim().replace(/^#/, "");
+    return /^[0-9a-fA-F]{6}$/.test(clean) ? `#${clean}` : fallback;
+  }
+
   setTeamColors(homePrimary, homeSecondary, awayPrimary, awaySecondary) {
-    this.backSvg.style.setProperty("--crowd-h1", homePrimary || "#E30613");
-    this.backSvg.style.setProperty("--crowd-h2", homeSecondary || "#FFFFFF");
-    this.backSvg.style.setProperty("--crowd-a1", awayPrimary || "#FFDF1B");
-    this.backSvg.style.setProperty("--crowd-a2", awaySecondary || "#FFFFFF");
+    this.backSvg.style.setProperty("--crowd-h1", this._safeHex(homePrimary, "#E30613"));
+    this.backSvg.style.setProperty("--crowd-h2", this._safeHex(homeSecondary, "#FFFFFF"));
+    this.backSvg.style.setProperty("--crowd-a1", this._safeHex(awayPrimary, "#FFDF1B"));
+    this.backSvg.style.setProperty("--crowd-a2", this._safeHex(awaySecondary, "#FFFFFF"));
   }
 
   setHomeColors(primary, secondary) {
-    this.backSvg.style.setProperty("--crowd-h1", primary || "#E30613");
-    this.backSvg.style.setProperty("--crowd-h2", secondary || "#FFFFFF");
+    this.backSvg.style.setProperty("--crowd-h1", this._safeHex(primary, "#E30613"));
+    this.backSvg.style.setProperty("--crowd-h2", this._safeHex(secondary, "#FFFFFF"));
   }
 
   setBillboardText(text) {
-    const clean = (text || "").trim() || DEFAULT_BILLBOARD;
+    const raw = typeof text === "string" ? text.trim().slice(0, 64) : "";
+    const clean = raw || DEFAULT_BILLBOARD;
     this.brandText = clean;
     if (!this.eventModeActive) {
       this._applyBillboard(clean, PALETTE.brandGlyphTop, PALETTE.brandGlyphBottom, PALETTE.brandPanel, false);
@@ -1120,11 +1127,11 @@ export class StageSvg {
 
     if (mode === "goal") {
       text = "GOL!";
-      panel = opts.teamColor || PALETTE.brandPanel;
+      panel = this._safeHex(opts.teamColor, PALETTE.brandPanel);
       glyph = isLightColor(panel) ? PALETTE.escuroContraste : "#FFFFFF";
     } else if (mode === "penalty") {
       text = "PÊNALTI";
-      panel = opts.teamColor || PALETTE.brandPanel;
+      panel = this._safeHex(opts.teamColor, PALETTE.brandPanel);
       glyph = isLightColor(panel) ? PALETTE.escuroContraste : "#FFFFFF";
     } else if (mode === "yellow") {
       text = "AMARELO";
@@ -1147,13 +1154,17 @@ export class StageSvg {
   _applyBillboard(text, glyphTop, glyphBot, panelColor, isEvent) {
     if (!this.billboard) return;
     const { boardG, panelShape, measureEl, stripViews, hRef, fontSize, scaleS } = this.billboard;
+    const safePanel = this._safeHex(panelColor, PALETTE.brandPanel);
+    const safeTop = this._safeHex(glyphTop, PALETTE.brandGlyphTop);
+    const safeBot = this._safeHex(glyphBot, PALETTE.brandGlyphBottom);
+    const safeText = typeof text === "string" ? text.slice(0, 64) : DEFAULT_BILLBOARD;
 
-    panelShape.setAttribute("fill", panelColor);
-    this.glyphTopStop.setAttribute("stop-color", glyphTop);
-    this.glyphBotStop.setAttribute("stop-color", glyphBot);
-    for (const st of this.spillStops) st.setAttribute("stop-color", panelColor);
+    panelShape.setAttribute("fill", safePanel);
+    this.glyphTopStop.setAttribute("stop-color", safeTop);
+    this.glyphBotStop.setAttribute("stop-color", safeBot);
+    for (const st of this.spillStops) st.setAttribute("stop-color", safePanel);
 
-    measureEl.textContent = text;
+    measureEl.textContent = safeText;
     let textW = 0;
     try {
       textW = measureEl.getComputedTextLength();
@@ -1161,7 +1172,7 @@ export class StageSvg {
       textW = 0;
     }
     if (!textW || textW < 10) {
-      textW = Math.max(24, text.length * fontSize * 0.6);
+      textW = Math.max(24, safeText.length * fontSize * 0.6);
     }
 
     const gapPx = Math.max(22, 4.6 * scaleS);
@@ -1196,7 +1207,7 @@ export class StageSvg {
           },
           scrollG
         );
-        t.textContent = text;
+        t.textContent = safeText;
 
         const dcx = ox + textW + gapPx / 2;
         el(

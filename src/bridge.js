@@ -6,9 +6,6 @@ import { isAllowedOrigin } from "./origin-check.js";
 const CHANNEL = "inplay-widget";
 
 export function bootIframeWidget(root) {
-  const params = new URLSearchParams(window.location.search);
-  const initialBillboard = params.get("billboard") || "";
-
   let parentOrigin = "";
   let lastHeight = 0;
 
@@ -18,7 +15,6 @@ export function bootIframeWidget(root) {
   };
 
   const engine = new MatchTrackerEngine(root, {
-    billboardText: initialBillboard,
     onResize(height) {
       if (height !== lastHeight) {
         lastHeight = height;

@@ -70,10 +70,20 @@ const EXTRA_STAT_KEYS = [
   ["CR", "Cruzamentos", 0],
 ];
 
+function normalizeHexColor(hex) {
+  if (typeof hex !== "string") return null;
+  const clean = hex.trim().replace(/^#/, "");
+  return /^[0-9a-fA-F]{6}$/.test(clean) ? `#${clean}` : null;
+}
+
+function normalizeTeam(val, fallback = null) {
+  return val === "home" || val === "away" ? val : fallback;
+}
+
 function parseHexRgb(hex) {
-  const clean = (hex || "").trim().replace(/^#/, "");
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
-  const n = parseInt(clean, 16);
+  const norm = normalizeHexColor(hex);
+  if (!norm) return null;
+  const n = parseInt(norm.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
@@ -95,10 +105,10 @@ function isNear(hexA, hexB) {
 }
 
 export function resolveTeamColors(colors) {
-  const hPri = colors?.home?.primary;
-  const hSec = colors?.home?.secondary;
-  const aPri = colors?.away?.primary;
-  const aSec = colors?.away?.secondary;
+  const hPri = normalizeHexColor(colors?.home?.primary);
+  const hSec = normalizeHexColor(colors?.home?.secondary);
+  const aPri = normalizeHexColor(colors?.away?.primary);
+  const aSec = normalizeHexColor(colors?.away?.secondary);
 
   const home =
     (hPri && !isTooDark(hPri) ? hPri : hSec && !isTooDark(hSec) ? hSec : hPri) || DEFAULT_HOME_COLOR;
@@ -296,7 +306,7 @@ export class MatchTrackerEngine {
     const btn = this.el("tabStandings");
     const pane = this.el("pane-standings");
     if (!btn || !pane) return;
-    const rows = data && Array.isArray(data.t) ? data.t.filter(Array.isArray) : [];
+    const rows = data && Array.isArray(data.t) ? data.t.filter(Array.isArray).slice(0, 100) : [];
     pane.textContent = "";
     if (!rows.length) {
       const wasOpen = btn.classList.contains("active");
@@ -324,7 +334,7 @@ export class MatchTrackerEngine {
       table.append(r);
     }
     pane.append(title, table);
-    (Array.isArray(data.z) ? data.z : []).forEach((name, i) => {
+    (Array.isArray(data.z) ? data.z.slice(0, 20) : []).forEach((name, i) => {
       const z = span("", "standings-zone z" + (i % 5));
       z.append(document.createElement("i"), String(name ?? ""));
       pane.append(z);
@@ -542,6 +552,7 @@ export class MatchTrackerEngine {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
+    stands.textContent = "";
     const count = 80;
     for (let i = 0; i < count; i++) {
       const delay = Math.random() * Math.random() * 3200;
@@ -561,15 +572,16 @@ export class MatchTrackerEngine {
   }
 
   setTextBar(team, eventText, customSub = null) {
+    const safeTeam = normalizeTeam(team);
     this.el("textBar")?.removeAttribute("data-idle");
     const inner = this.el("textBarInner");
     const stripe = this.el("textBarStripe");
-    inner.className = `text-bar-inner ${team || "neutral"}`;
-    if (team === "home") {
+    inner.className = `text-bar-inner ${safeTeam || "neutral"}`;
+    if (safeTeam === "home") {
       stripe.style.display = "block";
       stripe.style.setProperty("--bar-color", this.state.home.color);
       this.el("textBarTeam").textContent = customSub || this.state.home.name;
-    } else if (team === "away") {
+    } else if (safeTeam === "away") {
       stripe.style.display = "block";
       stripe.style.setProperty("--bar-color", this.state.away.color);
       this.el("textBarTeam").textContent = customSub || this.state.away.name;
@@ -595,7 +607,7 @@ export class MatchTrackerEngine {
       iconEl.textContent = iconText;
     }
 
-    this.el("eventCard").style.setProperty("--card-accent", accent || "#26ffbe");
+    this.el("eventCard").style.setProperty("--card-accent", normalizeHexColor(accent) || "#26ffbe");
     this.el("eventCardOverlay").classList.add("show");
     this.state.persistentCard = !!persistent;
 
@@ -614,6 +626,7 @@ export class MatchTrackerEngine {
 
   showFullscreen(title, team, mode, duration = 7200, boardDuration = duration * 2) {
     clearTimeout(this.fsTimer);
+    clearTimeout(this.flashTimer);
     const teamObj = team === "away" ? this.state.away : this.state.home;
     const col = teamObj.color;
     const fg = isLightColor(col) ? "#111318" : "#FFFFFF";
@@ -628,7 +641,7 @@ export class MatchTrackerEngine {
     this.setBillboardMode(mode, { teamColor: col, teamShort: teamObj.shortName }, boardDuration);
 
     if (mode === "goal") {
-      setTimeout(() => this.triggerStadiumFlashes(), 700);
+      this.flashTimer = setTimeout(() => this.triggerStadiumFlashes(), 700);
     }
 
     this.fsTimer = setTimeout(() => {
@@ -732,9 +745,18 @@ export class MatchTrackerEngine {
 
   addTimelineItem(ev) {
     if (ev.seq != null && this.state.seenSeq.has(ev.seq)) return;
-    if (ev.seq != null) this.state.seenSeq.add(ev.seq);
+    if (ev.seq != null) {
+      this.state.seenSeq.add(ev.seq);
+      if (this.state.seenSeq.size > 500) {
+        const oldest = this.state.seenSeq.values().next().value;
+        this.state.seenSeq.delete(oldest);
+      }
+    }
 
     this.state.timeline.push(ev);
+    if (this.state.timeline.length > 60) {
+      this.state.timeline.shift();
+    }
     this.el("tlCount").textContent = String(this.state.timeline.length);
 
     const list = this.el("timelineList");
@@ -748,7 +770,7 @@ export class MatchTrackerEngine {
     const iconSpan = document.createElement("span");
     iconSpan.className = "tl-icon";
     const iconKey = ev.type === "shot" ? (ev.onTarget ? "shot_on" : "shot_off") : ev.type;
-    iconSpan.textContent = TIMELINE_ICONS[iconKey] || "•";
+    iconSpan.textContent = Object.hasOwn(TIMELINE_ICONS, iconKey) ? TIMELINE_ICONS[iconKey] : "•";
 
     const textSpan = document.createElement("span");
     textSpan.className = "tl-text";
@@ -776,6 +798,9 @@ export class MatchTrackerEngine {
 
     item.append(minSpan, iconSpan, textSpan);
     list.appendChild(item);
+    while (list.childElementCount > 60) {
+      list.removeChild(list.firstElementChild);
+    }
     this.notifyResize();
   }
 
@@ -792,7 +817,7 @@ export class MatchTrackerEngine {
     this.addTimelineItem(ev);
     if (isHistory) return;
 
-    const team = ev.team || null;
+    const team = normalizeTeam(ev.team);
     const teamObj = team === "away" ? this.state.away : team === "home" ? this.state.home : null;
     const tName = teamObj ? teamObj.name : "Partida";
     const tCol = teamObj ? teamObj.color : "#26ffbe";
@@ -1181,7 +1206,7 @@ export class MatchTrackerEngine {
 
       const u = msg.ball?.x ?? 0.5;
       const v = msg.ball?.y ?? 0.5;
-      const team = msg.possession || "home";
+      const team = normalizeTeam(msg.possession, "home");
       this.moveBall(u, v, team, msg.player || "");
 
       if (!this.state.stats.hasRealAttacks) {
@@ -1197,7 +1222,9 @@ export class MatchTrackerEngine {
       if (Date.now() > this.state.lockUntil) {
         this.hideCone();
         this.drawPossession(u, team, true);
-        const label = SITUATION_LABELS[msg.situation] || "Posse de bola";
+        const label = Object.hasOwn(SITUATION_LABELS, msg.situation)
+          ? SITUATION_LABELS[msg.situation]
+          : "Posse de bola";
         const sub = msg.player
           ? `${msg.player} · ${team === "away" ? this.state.away.name : this.state.home.name}`
           : null;
@@ -1211,6 +1238,7 @@ export class MatchTrackerEngine {
     clearInterval(this._clockInterval);
     clearTimeout(this.cardTimer);
     clearTimeout(this.fsTimer);
+    clearTimeout(this.flashTimer);
     clearTimeout(this.shotTimer);
     clearTimeout(this.boardTimer);
     if (this._ro) this._ro.disconnect();

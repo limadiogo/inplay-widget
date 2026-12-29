@@ -6,6 +6,7 @@ import { isSameOrigin } from "./origin-check.js";
 const CHANNEL = "inplay-widget";
 const IFRAME_FILE = "./inplay-widget-tennis.html";
 const COMPACT_MEDIA = "(max-width: 600px)";
+const MAX_IFRAME_HEIGHT = 4000;
 const RETRY_INITIAL_MS = 2000;
 const RETRY_MAX_MS = 30000;
 const EVENT_SOURCE_CLOSED = 2;
@@ -14,6 +15,12 @@ export function mountTennis(container, options = {}) {
   const iframeUrl = options.iframeUrl
     ? new URL(options.iframeUrl, import.meta.url)
     : new URL(IFRAME_FILE, import.meta.url);
+  if (
+    (iframeUrl.protocol !== "https:" && iframeUrl.protocol !== "http:") ||
+    iframeUrl.origin === "null"
+  ) {
+    throw new Error(`[inplay-widget] Invalid iframeUrl protocol: "${iframeUrl.protocol}"`);
+  }
   const iframeOrigin = iframeUrl.origin;
   const billboardText =
     typeof options.billboardText === "string"
@@ -31,6 +38,9 @@ export function mountTennis(container, options = {}) {
 
   const iframe = document.createElement("iframe");
   iframe.className = "widget__iframe";
+  if (typeof window !== "undefined" && iframeOrigin !== window.location.origin) {
+    iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  }
   iframe.src = iframeUrl.href;
   iframe.title = "Live Tennis Match Tracker";
   iframe.setAttribute("scrolling", "no");
@@ -53,13 +63,13 @@ export function mountTennis(container, options = {}) {
       if (queue.length < 256) queue.push(msg);
       return;
     }
-    iframe.contentWindow.postMessage({ source: CHANNEL, ...msg }, iframeOrigin);
+    iframe.contentWindow.postMessage({ ...msg, source: CHANNEL }, iframeOrigin);
   };
 
   const flushQueue = () => {
     while (queue.length > 0 && ready && !closed) {
       const next = queue.shift();
-      iframe.contentWindow?.postMessage({ source: CHANNEL, ...next }, iframeOrigin);
+      iframe.contentWindow?.postMessage({ ...next, source: CHANNEL }, iframeOrigin);
     }
   };
 
@@ -80,7 +90,7 @@ export function mountTennis(container, options = {}) {
     }
 
     if (data.type === "resize" && Number.isFinite(data.height) && data.height > 100) {
-      const height = Math.ceil(data.height);
+      const height = Math.min(Math.ceil(data.height), MAX_IFRAME_HEIGHT);
       iframe.style.height = `${height}px`;
       options.onResize?.(height);
     }
@@ -146,7 +156,11 @@ export function mountTennis(container, options = {}) {
     },
     setConfig(config = {}) {
       if (closed || !config || typeof config !== "object") return;
-      postToIframe({ type: "config", ...config });
+      const safeConfig = { type: "config" };
+      if (typeof config.billboardText === "string") safeConfig.billboardText = config.billboardText;
+      if (typeof config.compact === "boolean") safeConfig.compact = config.compact;
+      if (typeof config.surface === "string") safeConfig.surface = config.surface;
+      postToIframe(safeConfig);
     },
     destroy() {
       if (closed) return;

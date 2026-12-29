@@ -38,20 +38,43 @@ function readSrc(name) {
   return fs.readFileSync(path.join(srcDir, name), "utf8");
 }
 
+function isValidAllowedOriginPattern(entry) {
+  if (/^https?:\/\/\*\.([a-z0-9-]+\.)+[a-z0-9-]+(?::\d{1,5})?$/i.test(entry)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(entry);
+    return (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      parsed.origin !== "null" &&
+      parsed.origin === entry
+    );
+  } catch {
+    return false;
+  }
+}
+
 function parseBuildAllowedOrigins() {
   const raw = process.env.ALLOWED_ORIGINS || "";
-  return raw
+  const entries = raw
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
+  for (const entry of entries) {
+    if (!isValidAllowedOriginPattern(entry)) {
+      throw new Error(`Invalid ALLOWED_ORIGINS entry: "${entry}"`);
+    }
+  }
+  return entries;
 }
 
 function buildOriginCheckSource(allowedOrigins) {
   const raw = stripModuleSyntax(readSrc("origin-check.js"));
   if (allowedOrigins.length === 0) return raw;
+  const serialized = JSON.stringify(allowedOrigins).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return raw.replace(
     "const BUILD_ALLOWED_ORIGINS = [];",
-    `const BUILD_ALLOWED_ORIGINS = ${JSON.stringify(allowedOrigins)};`
+    () => `const BUILD_ALLOWED_ORIGINS = ${serialized};`
   );
 }
 
