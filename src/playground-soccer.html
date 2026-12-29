@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soccer Match Tracker — Interactive Playground</title>
+  <style>
+    :root {
+      --bg: #0f1217;
+      --panel: #171a21;
+      --border: #262b35;
+      --text: #f0f2f5;
+      --muted: #9aa3b2;
+      --accent: #26ffbe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      line-height: 1.4;
+    }
+    .top-nav {
+      max-width: 1120px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .top-nav a:hover { text-decoration: underline; }
+    .top-nav .sport-links { display: flex; gap: 14px; }
+    .conn-bar {
+      max-width: 1120px;
+      margin: 0 auto 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .conn-bar input {
+      flex: 1;
+      min-width: 220px;
+      background: #0d1015;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .conn-bar input.small { flex: 0 0 130px; min-width: 100px; }
+    .btn {
+      background: #232833;
+      color: var(--text);
+      border: 1px solid #343b4a;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #2d3442; }
+    .btn-primary { background: #14805e; border-color: #199e74; }
+    .btn-danger { background: #7f1d1d; border-color: #991b1b; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0d1015;
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
+    .dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot.err { background: #ef4444; }
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(320px, 520px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .iframe-shell {
+      background: #13161c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .iframe-shell iframe {
+      display: block;
+      width: 100%;
+      height: 520px;
+      border: 0;
+    }
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .box h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .team-toggle { display: flex; gap: 6px; margin-bottom: 10px; }
+    .team-toggle button { flex: 1; }
+    .team-toggle button.selected { border-color: var(--accent); color: var(--accent); background: #142621; }
+    .sim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .sim-grid .btn { text-align: left; padding: 7px 9px; font-size: 11.5px; }
+    .log-box {
+      background: #0d1015;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #a7f3d0;
+    }
+    .log-line { margin-bottom: 4px; word-break: break-all; }
+    .log-line.dim { color: #8b949e; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="./index.html">← All Widgets</a>
+    <div class="sport-links">
+      <a href="./playground-soccer.html">Soccer</a>
+      <a href="./playground-basketball.html">Basketball</a>
+      <a href="./playground-tennis.html">Tennis</a>
+    </div>
+  </nav>
+
+  <div class="conn-bar">
+    <span class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">Iframe ready</span></span>
+    <input id="sseUrl" type="text" placeholder="Optional SSE URL (e.g. https://api.example.com/live/soccer)" />
+    <input id="billboardInput" class="small" type="text" value="LIVE" placeholder="LED Billboard" />
+    <button id="btnConnect" class="btn btn-primary">Connect SSE</button>
+    <button id="btnDisconnect" class="btn">Disconnect</button>
+    <button id="btnDemo" class="btn">▶ Auto Demo</button>
+  </div>
+
+  <div class="layout">
+    <div class="iframe-shell">
+      <iframe id="widgetFrame" src="./inplay-widget-soccer.html" title="Live Soccer Match Tracker"></iframe>
+    </div>
+
+    <div class="side-panel">
+      <div class="box">
+        <h3>Event Simulator (postMessage → iframe)</h3>
+        <div class="team-toggle">
+          <button id="simHome" class="btn selected">Home Team</button>
+          <button id="simAway" class="btn">Away Team</button>
+        </div>
+        <div class="sim-grid">
+          <button class="btn" data-sim="safe">🟢 Safe Possession</button>
+          <button class="btn" data-sim="attack">⚡ Attack</button>
+          <button class="btn" data-sim="danger">🔥 Dangerous Attack</button>
+          <button class="btn" data-sim="throwin">↗️ Throw-in</button>
+          <button class="btn" data-sim="freekick">🎯 Free Kick</button>
+          <button class="btn" data-sim="dfreekick">⚠️ Dangerous Free Kick</button>
+          <button class="btn" data-sim="corner">🚩 Corner</button>
+          <button class="btn" data-sim="goalkick">🥅 Goal Kick</button>
+          <button class="btn" data-sim="shot_on">⚽ Shot on Target</button>
+          <button class="btn" data-sim="shot_off">💨 Shot off Target</button>
+          <button class="btn btn-primary" data-sim="goal">🏆 GOAL!</button>
+          <button class="btn btn-danger" data-sim="penalty">🔴 Penalty</button>
+          <button class="btn" data-sim="yellow">🟨 Yellow Card</button>
+          <button class="btn" data-sim="red">🟥 Red Card</button>
+          <button class="btn" data-sim="offside">🚩 Offside</button>
+          <button class="btn" data-sim="substitution">🔄 Substitution</button>
+          <button class="btn" data-sim="var">📺 VAR: Goal Check</button>
+          <button class="btn" data-sim="var_no_goal">✅ VAR: Disallowed</button>
+          <button class="btn" data-sim="halftime">⏸ Half-Time</button>
+          <button class="btn" data-sim="fulltime">🏁 Full-Time</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Message Log <button id="btnClearLog" class="btn" style="padding:2px 8px;font-size:10px">Clear</button></h3>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHANNEL = "inplay-widget";
+    const $ = (id) => document.getElementById(id);
+    const frame = $("widgetFrame");
+    const targetOrigin = window.location.origin;
+
+    let simTeam = "home";
+    let clockSec = 1200;
+    let seq = 1;
+    let score = { home: 1, away: 0 };
+    let es = null;
+    let demoTimer = null;
+    let ready = false;
+
+    function log(msg, dim = false) {
+      const box = $("logBox");
+      const line = document.createElement("div");
+      line.className = "log-line" + (dim ? " dim" : "");
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.appendChild(line);
+      if (box.children.length > 80) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function send(msg) {
+      if (!frame.contentWindow) return;
+      frame.contentWindow.postMessage({ source: CHANNEL, ...msg }, targetOrigin);
+    }
+
+    function seedInitialMatch() {
+      send({
+        type: "feed",
+        payload: {
+          kind: "reset",
+          home: { name: "Flamengo", shortName: "FLA", article: "o" },
+          away: { name: "Palmeiras", shortName: "PAL", article: "o" },
+          colors: {
+            home: { primary: "#E30613", secondary: "#111318" },
+            away: { primary: "#148C5C", secondary: "#FFFFFF" },
+          },
+        },
+      });
+      send({ type: "feed", payload: { kind: "period", phase: "primeiro-tempo" } });
+      send({
+        type: "feed",
+        payload: {
+          kind: "state",
+          score: { home: score.home, away: score.away },
+          stats: {
+            attacks: { home: 34, away: 26 },
+            dangerousAttacks: { home: 15, away: 11 },
+            possession: { home: 57, away: 43 },
+            shots: { home: 7, away: 4 },
+            onTarget: { home: 3, away: 2 },
+            corners: { home: 4, away: 2 },
+            yellow: { home: 1, away: 2 },
+            red: { home: 0, away: 0 },
+          },
+        },
+      });
+      send({
+        type: "feed",
+        payload: {
+          kind: "tick",
+          clock: clockSec,
+          ball: { x: 0.64, y: 0.46 },
+          possession: "home",
+          player: "De Arrascaeta",
+          situation: "attack",
+          running: true,
+        },
+      });
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow || event.origin !== targetOrigin) return;
+      const d = event.data;
+      if (!d || d.source !== CHANNEL) return;
+      if (d.type === "ready") {
+        ready = true;
+        $("statusDot").className = "dot live";
+        $("statusText").textContent = "Iframe connected";
+        log("Iframe ready.");
+        seedInitialMatch();
+      } else if (d.type === "resize" && d.height > 100) {
+        frame.style.height = Math.ceil(d.height) + "px";
+      }
+    });
+
+    frame.addEventListener("load", () => {
+      send({ type: "init", billboardText: $("billboardInput").value.trim() || "LIVE" });
+    });
+
+    $("billboardInput").addEventListener("input", () => {
+      send({ type: "config", billboardText: $("billboardInput").value.trim() || "LIVE" });
+    });
+
+    function connectSSE() {
+      disconnectSSE();
+      const url = $("sseUrl").value.trim();
+      if (!url) return;
+      $("statusText").textContent = "Connecting SSE...";
+      es = new EventSource(url);
+      es.onopen = () => {
+        $("statusDot").className = "dot live";
+        $("statusText").textContent = "Live SSE";
+        log("SSE connected.");
+      };
+      es.onmessage = (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          send({ type: "feed", payload });
+          log(`SSE ${payload.kind}`, payload.kind === "tick");
+        } catch (err) {
+          log("JSON error: " + err.message);
+        }
+      };
+      es.onerror = () => {
+        $("statusDot").className = "dot err";
+        $("statusText").textContent = "SSE error";
+        log("SSE connection error.");
+      };
+    }
+
+    function disconnectSSE() {
+      if (es) { es.close(); es = null; }
+      $("statusDot").className = ready ? "dot live" : "dot";
+      $("statusText").textContent = ready ? "Iframe connected" : "Disconnected";
+    }
+
+    $("btnConnect").onclick = connectSSE;
+    $("btnDisconnect").onclick = disconnectSSE;
+    $("btnClearLog").onclick = () => ($("logBox").textContent = "");
+    $("simHome").onclick = () => { simTeam = "home"; $("simHome").classList.add("selected"); $("simAway").classList.remove("selected"); };
+    $("simAway").onclick = () => { simTeam = "away"; $("simAway").classList.add("selected"); $("simHome").classList.remove("selected"); };
+
+    document.querySelectorAll("[data-sim]").forEach((btn) => {
+      btn.onclick = () => {
+        const type = btn.dataset.sim;
+        const isH = simTeam === "home";
+        clockSec += 8;
+        if (["safe", "attack", "danger"].includes(type)) {
+          const x = type === "safe" ? (isH ? 0.38 : 0.62) : type === "attack" ? (isH ? 0.68 : 0.32) : (isH ? 0.86 : 0.14);
+          const y = 0.22 + Math.random() * 0.56;
+          send({
+            type: "feed",
+            payload: {
+              kind: "tick",
+              clock: clockSec,
+              ball: { x, y },
+              possession: simTeam,
+              player: isH ? "Bruno Henrique" : "Estêvão",
+              situation: type,
+              running: true,
+            },
+          });
+          log(`SIM tick ${simTeam} ${type}`);
+          return;
+        }
+        if (type === "halftime" || type === "fulltime") {
+          send({ type: "feed", payload: { kind: "period", phase: type === "halftime" ? "intervalo" : "fim" } });
+          log(`SIM period ${type}`);
+          return;
+        }
+        let ev = { type, team: simTeam, minute: Math.max(1, Math.floor(clockSec / 60)), added: 0, seq: seq++ };
+        if (type === "shot_on" || type === "shot_off") {
+          ev = { ...ev, type: "shot", onTarget: type === "shot_on", position: { x: isH ? 0.82 : 0.18, y: 0.45 }, player: isH ? "Pedro" : "Flaco López" };
+        } else if (type === "throwin") {
+          ev.position = { x: isH ? 0.64 : 0.36, y: Math.random() > 0.5 ? 0.0 : 1.0 };
+        } else if (type === "corner") {
+          ev.position = { x: isH ? 1.0 : 0.0, y: Math.random() > 0.5 ? 0.0 : 1.0 };
+        } else if (type === "freekick" || type === "dfreekick") {
+          ev.position = { x: type === "dfreekick" ? (isH ? 0.8 : 0.2) : (isH ? 0.55 : 0.45), y: 0.38 };
+        } else if (type === "goalkick") {
+          ev.position = { x: isH ? 0.06 : 0.94, y: 0.5 };
+        } else if (type === "substitution") {
+          ev.playerIn = isH ? "Luiz Araújo" : "Maurício";
+          ev.playerOut = isH ? "Gerson" : "Raphael Veiga";
+        } else if (type === "var") {
+          ev.reason = "goal";
+        } else if (type === "goal") {
+          ev.player = isH ? "Pedro" : "Estêvão";
+          score[simTeam] += 1;
+        }
+        send({ type: "feed", payload: { kind: "event", event: ev } });
+        log(`SIM event ${type} (${simTeam})`);
+      };
+    });
+
+    $("btnDemo").onclick = () => {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        $("btnDemo").textContent = "▶ Auto Demo";
+        return;
+      }
+      disconnectSSE();
+      $("btnDemo").textContent = "⏹ Stop Demo";
+      const buttons = ["safe", "attack", "throwin", "danger", "corner", "shot_on", "goal", "var", "yellow", "freekick"];
+      let idx = 0;
+      const step = () => {
+        const b = document.querySelector(`[data-sim="${buttons[idx % buttons.length]}"]`);
+        if (b) b.click();
+        idx += 1;
+      };
+      step();
+      demoTimer = setInterval(step, 3600);
+    };
+  </script>
+</body>
+</html>

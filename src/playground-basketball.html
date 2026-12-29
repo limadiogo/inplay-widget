@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basketball Match Tracker — Interactive Playground</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0e14;
+      color: #f0f2f5;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+    }
+    .top-nav {
+      width: min(680px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-nav a {
+      color: #26ffbe;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .top-nav a:hover { text-decoration: underline; }
+    .sport-links { display: flex; gap: 14px; }
+    .wrap { width: min(460px, 100%); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: min(680px, 100%);
+      justify-content: center;
+    }
+    button {
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px solid #2d3544;
+      background: #171c26;
+      color: #f0f2f5;
+      font: 600 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button:hover { background: #232b3a; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="./index.html">← All Widgets</a>
+    <div class="sport-links">
+      <a href="./playground-soccer.html">Soccer</a>
+      <a href="./playground-basketball.html">Basketball</a>
+      <a href="./playground-tennis.html">Tennis</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <iframe
+      id="f"
+      src="./inplay-widget-basketball.html"
+      title="Live Basketball Match Tracker"
+      style="width:100%;height:520px;border:1px solid #262b35;border-radius:8px;background:#13161c"
+    ></iframe>
+  </div>
+
+  <div class="controls" id="btns"></div>
+
+  <script>
+    const f = document.getElementById("f");
+    let h = 54, a = 51, et = 412;
+    const base = () => ({
+      sp: "basket",
+      pc: 3,
+      et,
+      t1: { n: "Los Angeles Lakers", kit: { id: 1, si: "#7C45CA,#FFDF1B" } },
+      t2: { n: "Boston Celtics", kit: { id: 1, si: "#148C5C,#FFFFFF" } },
+      stats: { T: [h, a], Q1: [24, 22], Q2: [18, 19], Q3: [h - 42, a - 41] },
+      stat: "3 Pts=8:6|2 Pts=13:14|Ft=4:5|Free Throws=80:83|Fouls=11:13|Timeout=4:3",
+    });
+    const send = (type, payload) =>
+      f.contentWindow.postMessage({ source: "inplay-widget", type, ...(payload || {}) }, location.origin);
+
+    window.addEventListener("message", (e) => {
+      if (e.data?.source === "inplay-widget" && e.data.type === "resize") {
+        f.style.height = e.data.height + "px";
+      }
+    });
+
+    f.addEventListener("load", () => {
+      send("init", { billboardText: "LIVE", compact: false });
+      setTimeout(() => send("updt", { payload: { ...base(), sc: 11077, xy: "0.68,0.44" } }), 120);
+    });
+
+    const actions = [
+      ["Home Possession", () => send("updt", { payload: { ...base(), sc: 11077, xy: "0.72,0.38" } })],
+      ["Away Possession", () => send("updt", { payload: { ...base(), sc: 21077, xy: "0.28,0.62" } })],
+      ["2PT Made (Home)", () => { h += 2; send("updt", { payload: { ...base(), sc: 11074, xy: "0.82,0.48" } }); }],
+      ["3PT Made (Away)", () => { a += 3; send("updt", { payload: { ...base(), sc: 21075, xy: "0.31,0.22" } }); }],
+      ["3PT Missed (Home)", () => send("updt", { payload: { ...base(), sc: 11094, xy: "0.70,0.82" } })],
+      ["Free Throw (Home)", () => send("updt", { payload: { ...base(), sc: 11078 } })],
+      ["FT Made (+1)", () => { h += 1; send("updt", { payload: { ...base(), sc: 11079 } }); }],
+      ["FT Missed", () => send("updt", { payload: { ...base(), sc: 11080 } })],
+      ["Rebound (Away)", () => send("updt", { payload: { ...base(), sc: 21112, xy: "0.82,0.52" } })],
+      ["Foul (Away)", () => send("updt", { payload: { ...base(), sc: 21086 } })],
+      ["Timeout", () => send("updt", { payload: { ...base(), sc: 11081 } })],
+      ["Timeout Over", () => send("updt", { payload: { ...base(), sc: 11122 } })],
+      ["Jump Ball", () => send("updt", { payload: { ...base(), sc: 1109 } })],
+      ["Video Review", () => send("updt", { payload: { ...base(), sc: 11123 } })],
+      ["Half-Time", () => send("updt", { payload: { ...base(), sc: 1083 } })],
+    ];
+
+    const box = document.getElementById("btns");
+    for (const [label, fn] of actions) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = fn;
+      box.appendChild(b);
+    }
+  </script>
+</body>
+</html>

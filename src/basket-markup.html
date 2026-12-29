@@ -1,0 +1,154 @@
+<div class="tracker-card tracker-card--basket" data-ref="card">
+  <div class="score-header">
+    <div class="team-box home">
+      <span data-ref="homeName">Casa</span>
+      <span class="team-swatch" aria-hidden="true"></span>
+    </div>
+    <div class="score-box" data-ref="scoreBox" aria-live="polite">
+      <span data-ref="homeScore">0</span>
+      <span class="score-sep" aria-hidden="true">-</span>
+      <span data-ref="awayScore">0</span>
+    </div>
+    <div class="team-box away">
+      <span class="team-swatch" aria-hidden="true"></span>
+      <span data-ref="awayName">Visitante</span>
+    </div>
+  </div>
+
+  <div class="court-viewport" data-ref="viewport">
+    <div class="clock-wrap">
+      <div class="clock-badge" data-ref="clockBadge">1Q</div>
+      <div class="subtitle-badge" data-ref="subtitleBadge"></div>
+    </div>
+
+    <div class="camera-layer" data-ref="cameraLayer">
+      <svg class="stage-svg stage-svg--back" data-ref="stageBack" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="stage-svg stage-svg--led" data-ref="stageLed" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+      <svg class="overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="bkHomeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--home-color)" stop-opacity="0" />
+            <stop offset="50%" stop-color="var(--home-color)" stop-opacity="0.1" />
+            <stop offset="85%" stop-color="var(--home-color)" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="var(--home-color)" stop-opacity="0.44" />
+          </linearGradient>
+          <linearGradient id="bkAwayGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="var(--away-color)" stop-opacity="0" />
+            <stop offset="50%" stop-color="var(--away-color)" stop-opacity="0.1" />
+            <stop offset="85%" stop-color="var(--away-color)" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="var(--away-color)" stop-opacity="0.44" />
+          </linearGradient>
+        </defs>
+        <polygon class="possession-poly" data-ref="possessionPoly" points="" fill="url(#bkHomeGrad)" opacity="0" />
+        <path class="shot-trail" data-ref="shotTrail" d="" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" />
+        <path class="miss-trail" data-ref="missTrail" d="" fill="none" stroke="#f87171" stroke-width="0.95" stroke-dasharray="2.4 2" stroke-linecap="round" />
+      </svg>
+
+      <div class="shot-result-layer" data-ref="shotResultLayer" aria-hidden="true">
+        <div class="shot-ring" data-ref="shotRing"></div>
+        <div class="shot-ring-outer" data-ref="shotRingOuter"></div>
+        <div class="shot-score-pill" data-ref="shotScorePill">+2</div>
+        <div class="shot-miss-mark" data-ref="shotMissMark">
+          <span class="miss-bar miss-bar--a"></span>
+          <span class="miss-bar miss-bar--b"></span>
+        </div>
+      </div>
+
+      <div class="jump-ball-layer" data-ref="jumpBallLayer" aria-hidden="true">
+        <svg class="jump-ball-svg" viewBox="-12 -12 24 24">
+          <defs>
+            <radialGradient id="jbSphere" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#F68B3C" />
+              <stop offset="55%" stop-color="#DA5821" />
+              <stop offset="100%" stop-color="#8A2D0C" />
+            </radialGradient>
+          </defs>
+          <circle cx="0" cy="0" r="10.5" fill="url(#jbSphere)" stroke="#23120B" stroke-width="1" />
+          <path d="M-10.5 0 H10.5 M0 -10.5 V10.5 M-7 -7.8 Q-2 0 -7 7.8 M7 -7.8 Q2 0 7 7.8" fill="none" stroke="#23120B" stroke-width="0.9" />
+        </svg>
+        <span class="jump-ball-text" data-ref="jumpBallText">BOLA AO ALTO</span>
+      </div>
+
+      <div class="xy-blob" data-ref="xyBlob" aria-hidden="true">
+        <div class="xy-ring-wrap" data-ref="xyRingWrap">
+          <div class="xy-pulse" data-ref="xyPulse"></div>
+          <div class="xy-ring" data-ref="xyRing"></div>
+        </div>
+        <div class="xy-shadow" data-ref="xyShadow"></div>
+        <div class="xy-ball-wrap" data-ref="xyBallWrap">
+          <svg class="xy-ball-svg" viewBox="-10 -10 20 20" aria-hidden="true">
+            <defs>
+              <radialGradient id="bkBallGrad" cx="34%" cy="28%" r="74%">
+                <stop offset="0%" stop-color="#F78F3F" />
+                <stop offset="55%" stop-color="#DA5620" />
+                <stop offset="100%" stop-color="#8A2B0A" />
+              </radialGradient>
+            </defs>
+            <circle cx="0" cy="0" r="8.6" fill="url(#bkBallGrad)" stroke="#1E1008" stroke-width="0.95" />
+            <g class="xy-ball-seams" data-ref="xyBallSeams">
+              <path d="M-8.6 0 H8.6 M0 -8.6 V8.6 M-5.8 -6.4 Q-1.5 0 -5.8 6.4 M5.8 -6.4 Q1.5 0 5.8 6.4" fill="none" stroke="#1E1008" stroke-width="0.85" />
+            </g>
+            <ellipse cx="-2.6" cy="-3.4" rx="2.1" ry="1.3" fill="rgba(255,255,255,0.42)" />
+          </svg>
+        </div>
+        <div class="xy-player" data-ref="xyPlayer"><span class="xy-player-text" data-ref="xyPlayerText"></span></div>
+      </div>
+
+      <svg class="stage-svg stage-svg--hoops" data-ref="stageHoops" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+
+    <div class="event-card-overlay" data-ref="eventCardOverlay" aria-live="polite">
+      <div class="event-card" data-ref="eventCard">
+        <div class="event-card-icon" data-ref="eventCardIcon"></div>
+        <div>
+          <div class="event-card-title" data-ref="eventCardTitle"></div>
+          <div class="event-card-sub" data-ref="eventCardSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeout-overlay" data-ref="timeoutOverlay" aria-live="polite">
+      <div class="timeout-beams" aria-hidden="true">
+        <span class="timeout-beam timeout-beam--1"></span>
+        <span class="timeout-beam timeout-beam--2"></span>
+        <span class="timeout-beam timeout-beam--3"></span>
+      </div>
+      <div class="timeout-content">
+        <div class="timeout-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="timeout-title" data-ref="timeoutTitle">PEDIDO DE TEMPO</div>
+        <div class="timeout-team" data-ref="timeoutTeam"></div>
+      </div>
+    </div>
+
+    <div class="fullscreen-overlay" data-ref="fsOverlay" aria-live="assertive">
+      <div class="fs-icon" data-ref="fsIcon" aria-hidden="true"></div>
+      <div class="fs-title" data-ref="fsTitle"></div>
+      <div class="fs-team" data-ref="fsTeam"></div>
+    </div>
+  </div>
+
+  <div class="text-bar">
+    <div class="text-bar-inner neutral" data-ref="textBarInner">
+      <div class="text-bar-stripe" data-ref="textBarStripe" style="display:none"></div>
+      <div class="text-bar-copy">
+        <div class="text-bar-team" data-ref="textBarTeam">Aguardando eventos...</div>
+        <div class="text-bar-event" data-ref="textBarEvent">Conectando ao jogo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="stats">Estatísticas</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="timeline">Linha do tempo (<span data-ref="tlCount">0</span>)</button>
+  </div>
+
+  <div class="tab-pane active" data-ref="pane-stats" role="tabpanel">
+    <div class="quarters-board" data-ref="quartersBoard" hidden></div>
+    <div class="extra-bars" data-ref="extraBars"></div>
+  </div>
+
+  <div class="tab-pane" data-ref="pane-timeline" role="tabpanel">
+    <div class="timeline-list" data-ref="timelineList"></div>
+  </div>
+</div>

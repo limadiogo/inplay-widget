@@ -1,0 +1,137 @@
+<div class="tracker-card tracker-card--tennis" data-ref="card">
+  <div class="tennis-scoreboard" data-ref="scoreboard" aria-live="polite">
+    <div class="ts-row ts-row--p1" data-ref="rowP1">
+      <div class="ts-player">
+        <span class="ts-swatch ts-swatch--p1" aria-hidden="true"></span>
+        <span class="ts-serve-dot" data-ref="serveDot1" aria-hidden="true"></span>
+        <span class="ts-name" data-ref="p1Name">Jogador 1</span>
+      </div>
+      <div class="ts-sets" data-ref="p1Sets"></div>
+      <div class="ts-points" data-ref="p1Points">0</div>
+    </div>
+    <div class="ts-row ts-row--p2" data-ref="rowP2">
+      <div class="ts-player">
+        <span class="ts-swatch ts-swatch--p2" aria-hidden="true"></span>
+        <span class="ts-serve-dot" data-ref="serveDot2" aria-hidden="true"></span>
+        <span class="ts-name" data-ref="p2Name">Jogador 2</span>
+      </div>
+      <div class="ts-sets" data-ref="p2Sets"></div>
+      <div class="ts-points" data-ref="p2Points">0</div>
+    </div>
+  </div>
+
+  <div class="court-viewport" data-ref="viewport">
+    <div class="status-wrap">
+      <div class="status-badge" data-ref="statusBadge">AO VIVO</div>
+      <div class="alert-pill" data-ref="alertPill"></div>
+    </div>
+
+    <div class="camera-layer" data-ref="cameraLayer">
+      <svg class="stage-svg stage-svg--back" data-ref="stageBack" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="stage-svg stage-svg--led" data-ref="stageLed" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+      <svg class="overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="shot-path" data-ref="shotPath" d="" fill="none" stroke="#4EE6CA" stroke-width="1.05" stroke-linecap="round" />
+        <path class="shot-path-glow" data-ref="shotPathGlow" d="" fill="none" stroke="#D8F032" stroke-width="2.1" stroke-linecap="round" />
+      </svg>
+
+      <div class="cone-layer" aria-hidden="true">
+        <div class="cone-anchor" data-ref="coneAnchor">
+          <div class="cone-perspective" data-ref="conePersp">
+            <svg class="cone-svg" data-ref="coneSvg" viewBox="0 0 220 220">
+              <path class="cone-outer" d="M0,110 L185,54 A195,195 0 0,1 185,166 Z" fill="var(--cone-color)" opacity="0.28" />
+              <path class="cone-mid" d="M0,110 L126,72 A135,135 0 0,1 126,148 Z" fill="var(--cone-color)" opacity="0.46" />
+              <path class="cone-inner" d="M0,110 L68,90 A72,72 0 0,1 68,130 Z" fill="var(--cone-color)" opacity="0.68" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="impact-pulse" data-ref="impactPulse" aria-hidden="true"></div>
+      <div class="let-label" data-ref="letLabel" aria-hidden="true">LET</div>
+
+      <div class="xy-blob" data-ref="xyBlob" aria-hidden="true">
+        <div class="xy-ring-wrap" data-ref="xyRingWrap">
+          <div class="xy-pulse" data-ref="xyPulse"></div>
+          <div class="xy-ring" data-ref="xyRing"></div>
+        </div>
+        <div class="xy-shadow"></div>
+        <div class="xy-ball-wrap" data-ref="xyBallWrap">
+          <svg class="xy-ball-svg" viewBox="-10 -10 20 20" aria-hidden="true">
+            <defs>
+              <radialGradient id="tnBallGrad" cx="34%" cy="28%" r="74%">
+                <stop offset="0%" stop-color="#EEFF66" />
+                <stop offset="55%" stop-color="#D4EC2C" />
+                <stop offset="100%" stop-color="#8FA812" />
+              </radialGradient>
+            </defs>
+            <circle cx="0" cy="0" r="8.2" fill="url(#tnBallGrad)" stroke="#3D4A0A" stroke-width="0.85" />
+            <g class="xy-ball-seams">
+              <path d="M-5.5 -6.2 Q-1.2 0 -5.5 6.2 M5.5 -6.2 Q1.2 0 5.5 6.2" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" />
+            </g>
+            <ellipse cx="-2.4" cy="-3.2" rx="1.9" ry="1.2" fill="rgba(255,255,255,0.55)" />
+          </svg>
+        </div>
+        <div class="xy-player" data-ref="xyPlayer"><span class="xy-player-text" data-ref="xyPlayerText"></span></div>
+      </div>
+
+      <svg class="stage-svg stage-svg--net" data-ref="stageNet" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+
+    <div class="score-update-overlay" data-ref="scoreUpdateOverlay" aria-hidden="true">
+      <div class="su-title" data-ref="suTitle">PONTO</div>
+      <div class="su-grid">
+        <div class="su-side su-side--p1">
+          <span class="su-name" data-ref="suName1"></span>
+          <span class="su-val" data-ref="suVal1">0</span>
+        </div>
+        <span class="su-sep">-</span>
+        <div class="su-side su-side--p2">
+          <span class="su-val" data-ref="suVal2">0</span>
+          <span class="su-name" data-ref="suName2"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rain-overlay" data-ref="rainOverlay" aria-hidden="true">
+      <div class="rain-streaks"></div>
+      <div class="rain-card">
+        <div class="rain-icon">🌧️</div>
+        <div class="rain-title" data-ref="rainTitle">INTERROMPIDO PELA CHUVA</div>
+      </div>
+    </div>
+
+    <div class="fullscreen-overlay" data-ref="fsOverlay" aria-live="assertive">
+      <div class="fs-divider" data-ref="fsDivider" aria-hidden="true"></div>
+      <div class="fs-title-wrap">
+        <div class="fs-shadow-text" data-ref="fsShadowText" aria-hidden="true"></div>
+        <div class="fs-title" data-ref="fsTitle"></div>
+      </div>
+      <div class="fs-player" data-ref="fsPlayer"></div>
+      <div class="fs-sub" data-ref="fsSub"></div>
+    </div>
+  </div>
+
+  <div class="text-bar">
+    <div class="text-bar-inner neutral" data-ref="textBarInner">
+      <div class="text-bar-stripe" data-ref="textBarStripe" style="display:none"></div>
+      <div class="text-bar-copy">
+        <div class="text-bar-team" data-ref="textBarTeam">Aguardando eventos...</div>
+        <div class="text-bar-event" data-ref="textBarEvent">Conectando à quadra</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="stats">Estatísticas</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="timeline">Linha do tempo (<span data-ref="tlCount">0</span>)</button>
+  </div>
+
+  <div class="tab-pane active" data-ref="pane-stats" role="tabpanel">
+    <div class="extra-bars" data-ref="extraBars"></div>
+  </div>
+
+  <div class="tab-pane" data-ref="pane-timeline" role="tabpanel">
+    <div class="timeline-list" data-ref="timelineList"></div>
+  </div>
+</div>

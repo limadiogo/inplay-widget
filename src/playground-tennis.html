@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tennis Match Tracker — Interactive Playground</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0e14;
+      color: #f0f2f5;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+    }
+    .top-nav {
+      width: min(680px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-nav a {
+      color: #26ffbe;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .top-nav a:hover { text-decoration: underline; }
+    .sport-links { display: flex; gap: 14px; }
+    .wrap { width: min(460px, 100%); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: min(680px, 100%);
+      justify-content: center;
+    }
+    button {
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px solid #2d3544;
+      background: #171c26;
+      color: #f0f2f5;
+      font: 600 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button:hover { background: #232b3a; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="./index.html">← All Widgets</a>
+    <div class="sport-links">
+      <a href="./playground-soccer.html">Soccer</a>
+      <a href="./playground-basketball.html">Basketball</a>
+      <a href="./playground-tennis.html">Tennis</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <iframe
+      id="f"
+      src="./inplay-widget-tennis.html"
+      title="Live Tennis Match Tracker"
+      style="width:100%;height:500px;border:1px solid #262b35;border-radius:8px;background:#13161c"
+    ></iframe>
+  </div>
+
+  <div class="controls" id="btns"></div>
+
+  <script>
+    const f = document.getElementById("f");
+    let p1 = 30, p2 = 40, g1 = 4, g2 = 3, srv = 1;
+    const base = () => ({
+      sp: "tennis",
+      t1: { n: "Carlos Alcaraz" },
+      t2: { n: "Jannik Sinner" },
+      stats: { TURN: srv === 1 ? [1, 0] : [0, 1], POINTS: [p1, p2], S1: [6, 4], S2: [g1, g2] },
+      stat: "Aces=7:5|Double Faults=1:2|Win % 1st Serve=76:71|Break Point Conversions=50:33",
+    });
+    const send = (type, payload) =>
+      f.contentWindow.postMessage({ source: "inplay-widget", type, ...(payload || {}) }, location.origin);
+
+    window.addEventListener("message", (e) => {
+      if (e.data?.source === "inplay-widget" && e.data.type === "resize") {
+        f.style.height = e.data.height + "px";
+      }
+    });
+
+    f.addEventListener("load", () => {
+      send("init", { billboardText: "LIVE", compact: false });
+      setTimeout(() => send("updt", { payload: { ...base(), sc: 11113 } }), 120);
+    });
+
+    const actions = [
+      ["Hard Court", () => send("config", { surface: "hard" })],
+      ["Clay Court", () => send("config", { surface: "clay" })],
+      ["Grass Court", () => send("config", { surface: "grass" })],
+      ["P1 Serve", () => { srv = 1; send("updt", { payload: { ...base(), sc: 11113 } }); }],
+      ["P2 Serve", () => { srv = 2; send("updt", { payload: { ...base(), sc: 21113 } }); }],
+      ["P1 Ace", () => { p1 = 40; send("updt", { payload: { ...base(), sc: 11117 } }); }],
+      ["P1 Double Fault", () => { p2 = 50; send("updt", { payload: { ...base(), sc: 11116 } }); }],
+      ["1st Serve Let", () => send("updt", { payload: { ...base(), sc: 11121 } })],
+      ["P2 Point", () => { p2 = 40; send("updt", { payload: { ...base(), sc: 21114 } }); }],
+      ["Break Point", () => { p1 = 30; p2 = 40; send("updt", { payload: { ...base(), sc: 21118 } }); }],
+      ["P2 Break Game", () => { g2 += 1; p1 = 0; p2 = 0; srv = 2; send("updt", { payload: { ...base(), sc: 21119 } }); }],
+      ["Challenge Accepted", () => send("updt", { payload: { ...base(), sc: 11129 } })],
+      ["Challenge Denied", () => send("updt", { payload: { ...base(), sc: 11130 } })],
+      ["Medical Timeout", () => send("updt", { payload: { ...base(), sc: 11126 } })],
+      ["Rain Delay", () => send("updt", { payload: { ...base(), sc: 1127 } })],
+      ["Match Over", () => send("updt", { payload: { ...base(), sc: 11123 } })],
+    ];
+
+    const box = document.getElementById("btns");
+    for (const [label, fn] of actions) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = fn;
+      box.appendChild(b);
+    }
+  </script>
+</body>
+</html>

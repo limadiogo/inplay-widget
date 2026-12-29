@@ -1,0 +1,29 @@
+{
+  "name": "inplay-widget",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero-dependency live sports match tracker widgets (Soccer, Basketball, Tennis) built with pure HTML, CSS, SVG, and vanilla JavaScript.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/limadiogo/inplay-widget.git"
+  },
+  "keywords": [
+    "sports",
+    "match-tracker",
+    "soccer",
+    "basketball",
+    "tennis",
+    "svg",
+    "iframe",
+    "widget",
+    "zero-dependency",
+    "live-scores"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/dev-server.mjs"
+  }
+}

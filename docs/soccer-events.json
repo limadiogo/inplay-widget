@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "widget": "inplay-widget-soccer",
+    "defaultMinimumScreenTimeMs": 3000,
+    "coordinateSpace": {
+      "x": [0, 1],
+      "y": [0, 1],
+      "origin": "top-left (home attacks left-to-right)"
+    }
+  },
+  "billboardModes": [
+    "DEFAULT",
+    "GOAL",
+    "PENALTY",
+    "VAR"
+  ],
+  "coneGeometries": {
+    "throw": {
+      "layers": ["outer", "inner"],
+      "usedBy": ["throwin"]
+    },
+    "narrow": {
+      "layers": ["outer", "middle", "inner"],
+      "usedBy": ["freekick", "dfreekick", "goalkick", "penalty"]
+    },
+    "wide": {
+      "layers": ["outer", "middle", "inner"],
+      "usedBy": ["corner"]
+    }
+  },
+  "events": [
+    { "type": "safe", "category": "possession", "label": "In Possession", "visuals": ["possessionPolygon", "cameraTrack", "ball"] },
+    { "type": "attack", "category": "possession", "label": "Attack", "visuals": ["possessionPolygon", "cameraTrack", "ball"] },
+    { "type": "danger", "category": "possession", "label": "Dangerous Attack", "visuals": ["possessionPolygon", "cameraTrack", "ball"] },
+    { "type": "goal", "category": "goal", "label": "Goal", "visuals": ["fullscreenOverlay", "scoreUpdate", "billboard:GOAL", "stadiumFlashes"] },
+    { "type": "corner", "category": "set_piece", "label": "Corner", "visuals": ["cone:wide", "ball", "cameraTrack"] },
+    { "type": "goalkick", "category": "set_piece", "label": "Goal Kick", "visuals": ["cone:narrow", "ball", "cameraTrack"] },
+    { "type": "freekick", "category": "set_piece", "label": "Free Kick", "visuals": ["cone:narrow", "ball", "cameraTrack"] },
+    { "type": "dfreekick", "category": "set_piece", "label": "Dangerous Free Kick", "visuals": ["cone:narrow", "ball", "cameraTrack"] },
+    { "type": "throwin", "category": "set_piece", "label": "Throw In", "visuals": ["cone:throw", "ball", "cameraTrack"] },
+    { "type": "offside", "category": "set_piece", "label": "Offside", "visuals": ["eventCard", "ball"] },
+    { "type": "penalty", "category": "penalty", "label": "Penalty", "visuals": ["fullscreenOverlay", "cone:narrow", "billboard:PENALTY"] },
+    { "type": "penalty_missed", "category": "penalty", "label": "Penalty Missed", "visuals": ["eventCard"] },
+    { "type": "shot_on", "category": "shot", "label": "Shot On Target", "visuals": ["shotTrajectory", "eventCard"] },
+    { "type": "shot_off", "category": "shot", "label": "Shot Off Target", "visuals": ["cameraTrack", "eventCard"] },
+    { "type": "yellow", "category": "discipline", "label": "Yellow Card", "visuals": ["eventCard:yellowCard"] },
+    { "type": "red", "category": "discipline", "label": "Red Card", "visuals": ["eventCard:redCard"] },
+    { "type": "substitution", "category": "match_action", "label": "Substitution", "visuals": ["eventCard:substitution"] },
+    { "type": "injury", "category": "match_action", "label": "Injury", "visuals": ["eventCard:injury"] },
+    { "type": "var", "category": "var", "label": "VAR Review", "visuals": ["eventCard:var", "billboard:VAR"] },
+    { "type": "var_no_goal", "category": "var", "label": "VAR Disallowed", "visuals": ["eventCard:varComplete"] }
+  ]
+}

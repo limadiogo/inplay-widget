@@ -1,0 +1,200 @@
+<div class="tracker-card" data-ref="card">
+  <div class="score-header">
+    <div class="team-box home">
+      <span data-ref="homeName">Casa</span>
+      <span class="team-swatch" aria-hidden="true"></span>
+    </div>
+    <div class="score-box" data-ref="scoreBox" aria-live="polite">
+      <span data-ref="homeScore">0</span>
+      <span class="score-sep" aria-hidden="true">-</span>
+      <span data-ref="awayScore">0</span>
+    </div>
+    <div class="team-box away">
+      <span class="team-swatch" aria-hidden="true"></span>
+      <span data-ref="awayName">Visitante</span>
+    </div>
+  </div>
+
+  <div class="pitch-viewport" data-ref="viewport">
+    <div class="clock-wrap">
+      <div class="clock-badge" data-ref="clockBadge">00:00</div>
+      <div class="subtitle-badge" data-ref="subtitleBadge"></div>
+    </div>
+
+    <div class="camera-layer" data-ref="cameraLayer">
+      <svg class="stage-svg stage-svg--back" data-ref="stageBack" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="stage-svg stage-svg--led" data-ref="stageLed" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="stands-flashes" data-ref="standsFlashes" aria-hidden="true"></div>
+
+      <svg class="overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="homeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--home-color)" stop-opacity="0" />
+            <stop offset="45%" stop-color="var(--home-color)" stop-opacity="0.06" />
+            <stop offset="82%" stop-color="var(--home-color)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--home-color)" stop-opacity="0.38" />
+          </linearGradient>
+          <linearGradient id="awayGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="var(--away-color)" stop-opacity="0" />
+            <stop offset="45%" stop-color="var(--away-color)" stop-opacity="0.06" />
+            <stop offset="82%" stop-color="var(--away-color)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--away-color)" stop-opacity="0.38" />
+          </linearGradient>
+        </defs>
+        <polygon id="possessionPoly" data-ref="possessionPoly" points="" fill="url(#homeGrad)" opacity="0" />
+        <path id="shotPath" data-ref="shotPath" d="" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" />
+      </svg>
+
+      <div class="cone-layer" aria-hidden="true">
+        <div class="cone-anchor" data-ref="coneAnchor">
+          <div class="cone-perspective" data-ref="conePersp">
+            <svg class="cone-svg" data-ref="coneSvg" viewBox="0 0 220 220">
+              <g data-ref="coneWide" style="display:none">
+                <path class="cone-outer" d="M0,110 L175,20 A195,195 0 0,1 175,200 Z" fill="var(--cone-color)" opacity="0.28" />
+                <path class="cone-mid" d="M0,110 L120,48 A130,130 0 0,1 120,172 Z" fill="var(--cone-color)" opacity="0.45" />
+                <path class="cone-inner" d="M0,110 L65,76 A72,72 0 0,1 65,144 Z" fill="var(--cone-color)" opacity="0.68" />
+              </g>
+              <g data-ref="coneNarrow" style="display:none">
+                <path class="cone-outer" d="M0,110 L195,58 A200,200 0 0,1 195,162 Z" fill="var(--cone-color)" opacity="0.28" />
+                <path class="cone-mid" d="M0,110 L132,75 A135,135 0 0,1 132,145 Z" fill="var(--cone-color)" opacity="0.48" />
+                <path class="cone-inner" d="M0,110 L72,91 A75,75 0 0,1 72,129 Z" fill="var(--cone-color)" opacity="0.72" />
+              </g>
+              <g data-ref="coneThrow" style="display:none">
+                <path class="cone-outer" d="M0,110 L110,15 A145,145 0 0,1 110,205 Z" fill="var(--cone-color)" opacity="0.32" />
+                <path class="cone-inner" d="M0,110 L62,55 A85,85 0 0,1 62,165 Z" fill="var(--cone-color)" opacity="0.6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="xy-blob" data-ref="xyBlob" aria-hidden="true">
+        <div class="xy-ring-wrap" data-ref="xyRingWrap">
+          <div class="xy-pulse" data-ref="xyPulse"></div>
+          <div class="xy-ring" data-ref="xyRing"></div>
+        </div>
+        <div class="xy-shadow"></div>
+        <svg class="xy-ball-svg" data-ref="xyBallSvg" viewBox="-7 -7 14 14" aria-hidden="true">
+          <defs>
+            <clipPath id="ballClip"><circle cx="0" cy="0" r="5.2" /></clipPath>
+            <radialGradient id="ballSphere" cx="32%" cy="28%" r="75%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#EDF2F7" />
+              <stop offset="100%" stop-color="#ADB8C9" />
+            </radialGradient>
+          </defs>
+          <g clip-path="url(#ballClip)">
+            <circle cx="0" cy="0" r="5.2" fill="url(#ballSphere)" />
+            <g class="xy-ball-panels" data-ref="xyBallPanels"></g>
+            <ellipse cx="-1.8" cy="-2.6" rx="1.45" ry="1.05" fill="rgba(255,255,255,0.75)" />
+          </g>
+          <circle cx="0" cy="0" r="5.2" fill="none" stroke="rgba(20,28,46,0.55)" stroke-width="0.75" />
+        </svg>
+        <div class="xy-player" data-ref="xyPlayer"><span class="xy-player-text" data-ref="xyPlayerText"></span></div>
+      </div>
+
+      <svg class="stage-svg stage-svg--goals" data-ref="stageGoals" viewBox="0 0 640 224" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+
+    <div class="event-card-overlay" data-ref="eventCardOverlay" aria-live="polite">
+      <div class="event-card" data-ref="eventCard">
+        <div class="event-card-icon" data-ref="eventCardIcon"></div>
+        <div>
+          <div class="event-card-title" data-ref="eventCardTitle"></div>
+          <div class="event-card-sub" data-ref="eventCardSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fullscreen-overlay" data-ref="fsOverlay" aria-live="assertive">
+      <div class="fs-title" data-ref="fsTitle">GOL!</div>
+      <div class="fs-team" data-ref="fsTeam"></div>
+    </div>
+  </div>
+
+  <div class="text-bar" data-ref="textBar" data-idle>
+    <div class="text-bar-inner neutral" data-ref="textBarInner">
+      <div class="text-bar-stripe" data-ref="textBarStripe" style="display:none"></div>
+      <div class="text-bar-copy">
+        <div class="text-bar-team" data-ref="textBarTeam">Aguardando eventos...</div>
+        <div class="text-bar-event" data-ref="textBarEvent">Conectando ao jogo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-expanded="true" data-tab="stats">Estatísticas</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-expanded="false" data-tab="timeline">Linha do tempo (<span data-ref="tlCount">0</span>)</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-expanded="false" data-tab="standings" data-ref="tabStandings" hidden>Classificação</button>
+  </div>
+
+  <div class="tab-pane active" data-ref="pane-stats" role="tabpanel">
+    <div class="donuts-row">
+      <div class="donut-item">
+        <div class="donut-label">Ataques</div>
+        <div class="donut-wrap">
+          <span data-ref="stAttH">0</span>
+          <svg class="donut-svg" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--away-color)" stroke-width="4" />
+            <circle class="donut-ring" data-ref="ringAtt" cx="18" cy="18" r="14" fill="none" stroke="var(--home-color)" stroke-width="4" stroke-dasharray="44 88" />
+          </svg>
+          <span data-ref="stAttA">0</span>
+        </div>
+      </div>
+      <div class="donut-item">
+        <div class="donut-label">Ataques perigosos</div>
+        <div class="donut-wrap">
+          <span data-ref="stDanH">0</span>
+          <svg class="donut-svg" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--away-color)" stroke-width="4" />
+            <circle class="donut-ring" data-ref="ringDan" cx="18" cy="18" r="14" fill="none" stroke="var(--home-color)" stroke-width="4" stroke-dasharray="44 88" />
+          </svg>
+          <span data-ref="stDanA">0</span>
+        </div>
+      </div>
+      <div class="donut-item">
+        <div class="donut-label">% de posse</div>
+        <div class="donut-wrap">
+          <span data-ref="stPosH">50</span>
+          <svg class="donut-svg" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--away-color)" stroke-width="4" />
+            <circle class="donut-ring" data-ref="ringPos" cx="18" cy="18" r="14" fill="none" stroke="var(--home-color)" stroke-width="4" stroke-dasharray="44 88" />
+          </svg>
+          <span data-ref="stPosA">50</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lower-stats">
+      <div class="mini-counters">
+        <div class="mc" title="Escanteios"><span class="mc-icon mc-icon--flag"></span><span data-ref="stCorH">0</span></div>
+        <div class="mc" title="Cartões vermelhos"><span class="mc-icon mc-icon--red"></span><span data-ref="stRedH">0</span></div>
+        <div class="mc" title="Cartões amarelos"><span class="mc-icon"></span><span data-ref="stYelH">0</span></div>
+      </div>
+      <div class="dual-bar-box">
+        <div class="dual-bar-label">Chutes / No gol</div>
+        <div class="dual-bar-row">
+          <span data-ref="stShotsH">0/0</span>
+          <div class="bar-track">
+            <div class="bar-fill-home" data-ref="barShotsH" style="width:50%"></div>
+            <div class="bar-fill-away" data-ref="barShotsA" style="width:50%"></div>
+          </div>
+          <span data-ref="stShotsA">0/0</span>
+        </div>
+      </div>
+      <div class="mini-counters">
+        <div class="mc" title="Cartões amarelos"><span class="mc-icon"></span><span data-ref="stYelA">0</span></div>
+        <div class="mc" title="Cartões vermelhos"><span class="mc-icon mc-icon--red"></span><span data-ref="stRedA">0</span></div>
+        <div class="mc" title="Escanteios"><span class="mc-icon mc-icon--flag"></span><span data-ref="stCorA">0</span></div>
+      </div>
+    </div>
+
+    <div class="extra-bars" data-ref="extraBars"></div>
+  </div>
+
+  <div class="tab-pane" data-ref="pane-timeline" role="tabpanel">
+    <div class="timeline-list" data-ref="timelineList"></div>
+  </div>
+
+  <div class="tab-pane" data-ref="pane-standings" role="tabpanel"></div>
+</div>
